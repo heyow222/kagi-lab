@@ -1,0 +1,15 @@
+<!doctype html><html><head><title>CORS external test</title></head><body>
+<h2>External-origin CORS test</h2><pre id="out">running...</pre>
+<script>
+(async () => {
+  const out = document.getElementById('out');
+  try {
+    const r = await fetch('https://kagi.com/settings', {credentials:'include'});
+    const t = await r.text();
+    out.textContent = 'status=' + r.status + ' len=' + t.length +
+      ' authenticated=' + (t.includes('of 100')) +
+      ' signin=' + (t.includes('Sign in') || t.includes('loginname'));
+  } catch (e) { out.textContent = 'ERR ' + String(e); }
+})();
+</script>
+</body></html>
